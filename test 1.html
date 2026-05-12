@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نموذج الحجز مع مربعات الاختيار</title>
+
+<style>
+    .teeth-section { margin-bottom: 20px; }
+    .teeth-row, .teeth-bottom-row { display: flex; flex-wrap: wrap; }
+    .teeth-row span, .teeth-bottom-row span { display: inline-block; width: 20px; height: 20px; text-align: center; margin: 2px; cursor: pointer; }
+    .selected { background-color: red; color: white; }
+    .divider { height: 1px; background-color: black; margin: 10px 0; }
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+    label {
+        margin-right: 5px;
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+        padding: 5px;
+        font-size: 14px;
+    }
+    input[type="checkbox"] {
+        position: absolute;
+        opacity: 0;
+        cursor: pointer;
+    }
+    .checkbox-label {
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        border: 2px solid #000;
+        border-radius: 5px;
+        text-align: center;
+        line-height: 30px;
+        font-weight: bold;
+        background-color: #f9f9f9;
+        cursor: pointer;
+    }
+    input[type="checkbox"]:checked + .checkbox-label {
+        background-color: #4CAF50; /* لون الخلفية عند تحديد المربع */
+        color: white;
+    }
+    button {
+        background-color: #4CAF50; /* لون خلفية الزر */
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 16px;
+        margin: 4px 2px;
+        cursor: pointer;
+        border-radius: 5px;
+    }
+    button:hover {
+        background-color: #45a049; /* تغيير لون الخلفية عند المرور بالماوس */
+    }
+    #booking-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    #booking-table th, #booking-table td {
+        border: 1px solid #000;
+        padding: 8px;
+        text-align: center;
+    }
+    #booking-table th {
+        background-color: #f2f2f2; /* لون خلفية رأس الجدول */
+    }
+    .edit-button, .delete-button, .print-button {
+        background-color: #f44336; /* لون خلفية الأزرار */
+        border: none;
+        color: white;
+        padding: 8px 16px;
+        text-align: center;
+        text-decoration: none;
+        display: inline-block;
+        font-size: 14px;
+        margin: 4px 2px;
+        cursor: pointer;
+        border-radius: 4px;
+    }
+    .edit-button:hover, .delete-button:hover, .print-button:hover {
+        background-color: #d32f2f; /* تغيير لون الخلفية عند المرور بالماوس */
+    }
+    .checkbox-container {
+        margin-bottom: 20px;
+    }
+    .checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    .checkbox-group div {
+        margin: 10px;
+        display: inline-block;
+    }
+    .checkbox-group label {
+        display: block;
+        margin-bottom: 5px;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 5px;
+    }
+    .checkbox-group label:last-child {
+        border-bottom: none;
+    }
+    .teeth-section {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+    .teeth-section h3 {
+        margin-bottom: 10px;
+    }
+    .teeth-row, .teeth-bottom-row {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .teeth-row span, .teeth-bottom-row span {
+        display: inline-block;
+        width: 30px;
+        height: 30px;
+        border: 1px solid #000;
+        text-align: center;
+        line-height: 30px;
+        font-weight: bold;
+        margin: 2px;
+        
+    }
+    .teeth-row span.selected, .teeth-bottom-row span.selected {
+        background-color: red;
+        color: white;
+    }
+    .divider-line {
+        display: inline-block;
+        width: 1px;
+        height: 30px;
+        background-color: #000;
+        margin: 0 5px;
+    }
+    .divider {
+        margin: 6px 0;
+        border-top: 2px solid blue; width: 73%; margin: 5px auto;
+    }
+    .teeth-checkboxes {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+    .teeth-checkboxes div {
+        margin: 5px;
+    }
+    .teeth-checkboxes input {
+        margin-right: 5px;
+    }
+    @media print {
+    body * {
+        visibility: hidden;
+    }
+    
+    #booking-table, #booking-table * {
+        visibility: visible;
+    }
+
+    #booking-table {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+    }
+
+    .delete-button, .edit-button, .print-button {
+        display: none;
+    }
+
+    #booking-table th:nth-child(7), #booking-table td:nth-child(7),
+    #booking-table th:nth-child(8), #booking-table td:nth-child(8) {
+        display: none;
+    }
+
+    .teeth-row span, .teeth-bottom-row span {
+        font-size: 10px;
+        width: 10px;
+        height: 10px;
+        line-height: 10px;
+        border-width: 1px;
+        background-color: #000; /* Ensure background color is set */
+        color: #000; /* Set text color to ensure it shows up */
+    }
+
+    .teeth-row span.selected, .teeth-bottom-row span.selected {
+        background-color: red; /* Ensure background color for selected items */
+        color: rgb(224, 12, 12); /* Set text color to ensure it shows up */
+    }
+
+    #booking-table th, #booking-table td {
+        padding: 4px;
+    }
+}
+/* أنماط قسم المعلومات العلوي */
+#patient-stats {
+    display: flex;
+    justify-content: space-around;
+    padding: 20px;
+    background-color: #f7f7f7;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+#patient-stats .patient-count {
+    text-align: center;
+    font-size: 18px;
+    font-weight: bold;
+    color: #333;
+}
+
+#patient-stats .patient-count h2 {
+    margin: 0;
+    font-size: 24px;
+    color: #2c3e50;
+}
+
+#patient-stats .patient-count p {
+    margin: 5px 0 0;
+    font-size: 16px;
+    color: #7f8c8d;
+}
+
+
+</style>
+</head>
+<body>
+    <div id="patient-stats">
+        <div class="patient-count">
+            <h2 id="totalPatientsCount">0</h2>
+            <p>عدد المرضى</p>
+        </div>
+        <div class="patient-count">
+            <h2 id="fullPriceTeethCount">0</h2>
+            <p>عدد الأسنان (زيركون)</p>
+        </div>
+        <div class="patient-count">
+            <h2 id="halfPriceTeethCount">0</h2>
+            <p>عدد الأسنان (خزف)</p>
+        </div>
+        
+    </div>
+    
+
+
+    <h1 id="doctorName">اسم الطبيب</h1>
+
+
+<div>
+    <label for="patient-name">اسم المريض:</label>
+    <input type="text" id="patient-name">
+    <label for="booking-date">تاريخ الحجز:</label>
+    <input type="date" id="booking-date">
+    <label for="color">اللون:</label>
+    <input type="text" id="color">
+    <label for="price-option">السعر:</label>
+    <select id="price-option">
+        <option value="full">زيركون</option>
+        <option value="half">خزف</option>
+    </select>
+    <button onclick="bookAppointment()">حجز</button>
+    <button onclick="printTable()">طباعة</button>
+</div>
+
+<div class="teeth-section">
+    <h3>الأسنان العليا:</h3>
+    <div class="teeth-row">
+        <!-- إضافة 'u' قبل كل رقم في الأسنان العلوية -->
+        <div><input type="checkbox" id="tooth8u" class="checkbox-top" value="8u"><label for="tooth8u" class="checkbox-label">8</label></div>
+        <div><input type="checkbox" id="tooth7u" class="checkbox-top" value="7u"><label for="tooth7u" class="checkbox-label">7</label></div>
+        <div><input type="checkbox" id="tooth6u" class="checkbox-top" value="6u"><label for="tooth6u" class="checkbox-label">6</label></div>
+        <div><input type="checkbox" id="tooth5u" class="checkbox-top" value="5u"><label for="tooth5u" class="checkbox-label">5</label></div>
+        <div><input type="checkbox" id="tooth4u" class="checkbox-top" value="4u"><label for="tooth4u" class="checkbox-label">4</label></div>
+        <div><input type="checkbox" id="tooth3u" class="checkbox-top" value="3u"><label for="tooth3u" class="checkbox-label">3</label></div>
+        <div><input type="checkbox" id="tooth2u" class="checkbox-top" value="2u"><label for="tooth2u" class="checkbox-label">2</label></div>
+        <div><input type="checkbox" id="tooth1u" class="checkbox-top" value="1u"><label for="tooth1u" class="checkbox-label">1</label></div>
+        <div><input type="checkbox" id="tooth1au" class="checkbox-top" value="1au"><label for="tooth1au" class="checkbox-label">1</label></div>
+        <div><input type="checkbox" id="tooth2au" class="checkbox-top" value="2au"><label for="tooth2au" class="checkbox-label">2</label></div>
+        <div><input type="checkbox" id="tooth3au" class="checkbox-top" value="3au"><label for="tooth3au" class="checkbox-label">3</label></div>
+        <div><input type="checkbox" id="tooth4au" class="checkbox-top" value="4au"><label for="tooth4au" class="checkbox-label">4</label></div>
+        <div><input type="checkbox" id="tooth5au" class="checkbox-top" value="5au"><label for="tooth5au" class="checkbox-label">5</label></div>
+        <div><input type="checkbox" id="tooth6au" class="checkbox-top" value="6au"><label for="tooth6au" class="checkbox-label">6</label></div>
+        <div><input type="checkbox" id="tooth7au" class="checkbox-top" value="7au"><label for="tooth7au" class="checkbox-label">7</label></div>
+        <div><input type="checkbox" id="tooth8au" class="checkbox-top" value="8au"><label for="tooth8au" class="checkbox-label">8</label></div>
+    </div>
+</div>
+
+<div class="teeth-section">
+    <h3>الأسنان السفلية:</h3>
+    <div class="teeth-bottom-row">
+        <!-- إضافة 'l' قبل كل رقم في الأسنان السفلية -->
+        <div><input type="checkbox" id="tooth8l" class="checkbox-bottom" value="8l"><label for="tooth8l" class="checkbox-label">8</label></div>
+        <div><input type="checkbox" id="tooth7l" class="checkbox-bottom" value="7l"><label for="tooth7l" class="checkbox-label">7</label></div>
+        <div><input type="checkbox" id="tooth6l" class="checkbox-bottom" value="6l"><label for="tooth6l" class="checkbox-label">6</label></div>
+        <div><input type="checkbox" id="tooth5l" class="checkbox-bottom" value="5l"><label for="tooth5l" class="checkbox-label">5</label></div>
+        <div><input type="checkbox" id="tooth4l" class="checkbox-bottom" value="4l"><label for="tooth4l" class="checkbox-label">4</label></div>
+        <div><input type="checkbox" id="tooth3l" class="checkbox-bottom" value="3l"><label for="tooth3l" class="checkbox-label">3</label></div>
+        <div><input type="checkbox" id="tooth2l" class="checkbox-bottom" value="2l"><label for="tooth2l" class="checkbox-label">2</label></div>
+        <div><input type="checkbox" id="tooth1l" class="checkbox-bottom" value="1l"><label for="tooth1l" class="checkbox-label">1</label></div>
+        <div><input type="checkbox" id="tooth1al" class="checkbox-bottom" value="1al"><label for="tooth1al" class="checkbox-label">1</label></div>
+        <div><input type="checkbox" id="tooth2al" class="checkbox-bottom" value="2al"><label for="tooth2al" class="checkbox-label">2</label></div>
+        <div><input type="checkbox" id="tooth3al" class="checkbox-bottom" value="3al"><label for="tooth3al" class="checkbox-label">3</label></div>
+        <div><input type="checkbox" id="tooth4al" class="checkbox-bottom" value="4al"><label for="tooth4al" class="checkbox-label">4</label></div>
+        <div><input type="checkbox" id="tooth5al" class="checkbox-bottom" value="5al"><label for="tooth5al" class="checkbox-label">5</label></div>
+        <div><input type="checkbox" id="tooth6al" class="checkbox-bottom" value="6al"><label for="tooth6al" class="checkbox-label">6</label></div>
+        <div><input type="checkbox" id="tooth7al" class="checkbox-bottom" value="7al"><label for="tooth7al" class="checkbox-label">7</label></div>
+        <div><input type="checkbox" id="tooth8al" class="checkbox-bottom" value="8al"><label for="tooth8al" class="checkbox-label">8</label></div>
+    </div>
+</div>
+
+<audio id="bookingSound" src="https://mrkzgulfup.com/uploads/172504703775051.mp3" preload="auto"></audio>
+
+
+<button id="delete-all-bookings">حذف جميع الحجوزات</button>
+
+<table id="booking-table">
+    <thead>
+        <tr>
+            <th>اسم المريض</th>
+            <th>تاريخ الحجز</th>
+            <th>اللون</th>
+            <th>السعر</th>
+            <th>الأسنان</th>
+            <th>الحالة</th>
+            <th>تعديل</th>
+            <th>حذف</th>
+        </tr>
+    </thead>
+    <tbody>
+        <!-- الصفوف هنا -->
+    </tbody>
+</table>
+
+
+<script>
+// الحصول على قيمة المعلمة من عنوان URL
+function getQueryParameter(name) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(name);
+}
+
+// إعداد الصفحة بعد تحميل المحتوى
+document.addEventListener("DOMContentLoaded", function() {
+    const doctorName = getQueryParameter("doctor");
+    if (doctorName) {
+        document.getElementById("doctorName").textContent = `اسم الطبيب: ${decodeURIComponent(doctorName)}`;
+        loadData(); // تحميل البيانات عند تحميل الصفحة
+        updateToothCount()
+    }
+});
+
+// تنسيق الأسنان المختارة
+function formatTeeth(topTeethArray, bottomTeethArray) {
+    const allTopTeeth = ['8u', '7u', '6u', '5u', '4u', '3u', '2u', '1u', '1au', '2au', '3au', '4au', '5au', '6au', '7au', '8au'];
+    const allBottomTeeth = ['8l', '7l', '6l', '5l', '4l', '3l', '2l', '1l', '1al', '2al', '3al', '4al', '5al', '6al', '7al', '8al'];
+
+    let formattedTopTeeth = allTopTeeth.map(num => 
+        `<span class="${topTeethArray.includes(num) ? 'selected' : ''}">${num.replace(/[a-zA-Z]/g, '')}</span>`
+    ).join(' ');
+
+    let formattedBottomTeeth = allBottomTeeth.map(num => 
+        `<span class="${bottomTeethArray.includes(num) ? 'selected' : ''}">${num.replace(/[a-zA-Z]/g, '')}</span>`
+    ).join(' ');
+
+    return `
+        <div class="teeth-row">
+            ${formattedTopTeeth}
+        </div>
+        <div class="divider"></div>
+        <div class="teeth-bottom-row">
+            ${formattedBottomTeeth}
+        </div>
+    `;
+}
+
+// إضافة حجز جديد
+function bookAppointment() {
+    var patientName = document.getElementById('patient-name').value;
+    var bookingDate = document.getElementById('booking-date').value;
+    var color = document.getElementById('color').value;
+    var priceOption = document.getElementById('price-option').value;
+
+    var selectedTopTeeth = Array.from(document.querySelectorAll('.checkbox-top:checked')).map(el => el.value);
+    var selectedBottomTeeth = Array.from(document.querySelectorAll('.checkbox-bottom:checked')).map(el => el.value);
+
+    if (!patientName || !bookingDate || !color || !priceOption || (selectedTopTeeth.length === 0 && selectedBottomTeeth.length === 0)) {
+        alert('يرجى ملء جميع الحقول واختيار الأسنان.');
+        return;
+    }
+
+    var formattedTeeth = formatTeeth(selectedTopTeeth, selectedBottomTeeth);
+
+    var table = document.getElementById('booking-table').getElementsByTagName('tbody')[0];
+
+    // الحصول على الوقت الحالي
+    var currentTime = new Date().toLocaleTimeString();
+
+    // إضافة صف جديد إلى الجدول
+    var newRow = table.insertRow();
+    newRow.innerHTML = `
+        <td>${patientName}</td>
+        <td>${bookingDate}</td>
+        <td>${color}</td>
+        <td>${priceOption === 'full' ? 'زيركون' : 'خزف'}</td>
+        <td>${formattedTeeth}</td>
+        <td>${currentTime}</td>
+        <td><button class="edit-button" onclick="editRow(this)">تعديل</button></td>
+        <td><button class="delete-button" onclick="deleteRow(this)">حذف</button></td>
+    `;
+// تشغيل الصوت بعد تعديل الصف
+document.getElementById('bookingSound').play();
+
+    // تفريغ حقول النموذج
+    document.getElementById('patient-name').value = '';
+    document.getElementById('booking-date').value = '';
+    document.getElementById('color').value = '';
+    document.getElementById('price-option').value = 'full';
+    document.querySelectorAll('.checkbox-top').forEach(el => el.checked = false);
+    document.querySelectorAll('.checkbox-bottom').forEach(el => el.checked = false);
+
+    saveData(); // حفظ البيانات بعد إضافة الصف
+
+    // تحديث عدد الأسنان فورًا بعد الحجز
+    updateToothCount();
+}
+
+function updateToothCount() {
+    const doctorName = getQueryParameter("doctor");
+    var tableData = JSON.parse(localStorage.getItem(`bookings_${doctorName}`)) || [];
+
+    let fullPriceTeeth = 0;
+    let halfPriceTeeth = 0;
+    let otherTeeth = 0;
+    let totalPatients = 0;
+
+    tableData.forEach(data => {
+        const teethCount = (data.teeth.match(/selected/g) || []).length;
+
+        if (data.priceOption === 'زيركون') {
+            fullPriceTeeth += teethCount;
+        } else if (data.priceOption === 'خزف') {
+            halfPriceTeeth += teethCount;
+        } else {
+            otherTeeth += teethCount;
+        }
+
+        totalPatients++;
+    });
+
+    document.getElementById('totalPatientsCount').textContent = totalPatients;
+    document.getElementById('fullPriceTeethCount').textContent = fullPriceTeeth;
+    document.getElementById('halfPriceTeethCount').textContent = halfPriceTeeth;
+    
+}
+
+
+// استدعاء هذه الوظيفة بعد تحميل البيانات أو بعد تعديل أو حذف حجز
+document.addEventListener("DOMContentLoaded", function() {
+    updateToothCount();
+});
+
+// حفظ البيانات في localStorage
+function saveData() {
+    var tableData = [];
+    var rows = document.querySelectorAll('#booking-table tbody tr');
+
+    rows.forEach(row => {
+        var cells = row.getElementsByTagName('td');
+        tableData.push({
+            patientName: cells[0].innerText,
+            bookingDate: cells[1].innerText,
+            color: cells[2].innerText,
+            priceOption: cells[3].innerText,
+            teeth: cells[4].innerHTML,
+            status: cells[5].innerText
+        });
+    });
+
+    const doctorName = getQueryParameter("doctor");
+    localStorage.setItem(`bookings_${doctorName}`, JSON.stringify(tableData));
+    updateToothCount()
+}
+
+// تحميل البيانات عند تحميل الصفحة
+function loadData() {
+    const doctorName = getQueryParameter("doctor");
+    var tableData = JSON.parse(localStorage.getItem(`bookings_${doctorName}`)) || [];
+
+    var table = document.getElementById('booking-table').getElementsByTagName('tbody')[0];
+
+    tableData.forEach(data => {
+        var newRow = table.insertRow();
+        newRow.innerHTML = `
+            <td>${data.patientName}</td>
+            <td>${data.bookingDate}</td>
+            <td>${data.color}</td>
+            <td>${data.priceOption}</td>
+            <td>${data.teeth}</td>
+            <td>${data.status}</td>
+            <td><button class="edit-button" onclick="editRow(this)">تعديل</button></td>
+            <td><button class="delete-button" onclick="deleteRow(this)">حذف</button></td>
+        `;
+    });
+    updateToothCount()
+}
+
+// تعديل الحجز
+function editRow(button) {
+    if (!confirm('هل تريد تعديل هذا الحجز؟')) return;
+
+    var row = button.parentNode.parentNode;
+    var cells = row.getElementsByTagName('td');
+
+    // استرجاع القيم من الصف
+    document.getElementById('patient-name').value = cells[0].innerText;
+    document.getElementById('booking-date').value = cells[1].innerText;
+    document.getElementById('color').value = cells[2].innerText;
+    document.getElementById('price-option').value = cells[3].innerText === 'زيركون' ? 'full' : 'half';
+
+    // تحديد الأسنان
+    var topTeeth = [];
+    var bottomTeeth = [];
+    cells[4].querySelectorAll('.teeth-row span').forEach(el => {
+        if (el.classList.contains('selected')) {
+            topTeeth.push(el.innerText);
+        }
+    });
+    cells[4].querySelectorAll('.teeth-bottom-row span').forEach(el => {
+        if (el.classList.contains('selected')) {
+            bottomTeeth.push(el.innerText);
+        }
+    });
+
+    // تحديث حالات التحديد
+    document.querySelectorAll('.checkbox-top').forEach(el => el.checked = topTeeth.includes(el.value));
+    document.querySelectorAll('.checkbox-bottom').forEach(el => el.checked = bottomTeeth.includes(el.value));
+
+    row.remove(); // إزالة الصف القديم
+    saveData(); // حفظ البيانات بعد تعديل الصف
+    updateToothCount();
+}
+
+// حذف الحجز
+function deleteRow(button) {
+    if (!confirm('هل تريد حذف هذا الحجز؟')) return;
+
+    var row = button.parentNode.parentNode;
+    row.remove();
+
+    saveData(); // حفظ البيانات بعد حذف الصف
+    updateToothCount();
+}
+
+// طباعة الجدول مع اسم الطبيب
+function printTable() {
+    const doctorName = getQueryParameter("doctor");
+
+    // إعداد محتوى الطباعة
+    const table = document.getElementById('booking-table');
+    
+    // نسخ الجدول وتعديله للطباعة
+    const printTable = table.cloneNode(true);
+
+    // إخفاء الأعمدة "تعديل" و"حذف"
+    const headers = printTable.getElementsByTagName('th');
+    const columnsToHide = [];
+
+    // تحديد الأعمدة "تعديل" و"حذف" لإخفائها
+    for (let i = 0; i < headers.length; i++) {
+        if (headers[i].innerText.includes('تعديل') || headers[i].innerText.includes('حذف')) {
+            columnsToHide.push(i);
+        }
+    }
+
+    // إخفاء الأعمدة في الطباعة
+    const rows = printTable.getElementsByTagName('tr');
+    for (let row of rows) {
+        const cells = row.getElementsByTagName('td');
+        const headersInRow = row.getElementsByTagName('th');
+        // إخفاء الأعمدة في الصفوف العادية
+        for (let index of columnsToHide) {
+            if (cells[index]) {
+                cells[index].style.display = 'none';
+            }
+        }
+        // إخفاء الأعمدة في رؤوس الجدول
+        for (let index of columnsToHide) {
+            if (headersInRow[index]) {
+                headersInRow[index].style.display = 'none';
+            }
+        }
+    }
+
+    // إعداد محتوى الطباعة
+    const printWindow = window.open('', '', 'height=600,width=800');
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>طباعة الجدول</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+                .header { text-align: center; margin-bottom: 10px; }
+                #patient-stats {
+                    display: flex;
+                    justify-content: space-around;
+                    padding: 15px;
+                    background-color: #f7f7f7;
+                    border-radius: 8px;
+                    margin-bottom: 15px;
+                    box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+                }
+                #patient-stats .patient-count {
+                    text-align: center;
+                    font-size: 15px;
+                    font-weight: bold;
+                    color: #333;
+                }
+                #patient-stats .patient-count h2 {
+                    margin: 0;
+                    font-size: 15px;
+                    color: #7f8c8d;
+                }
+                #patient-stats .patient-count p {
+                    margin: 5px 0 0;
+                    font-size: 16px;
+                    color: #2c3e50;
+                }
+                table { width: 100%; border-collapse: collapse; }
+                table, th, td { border: 1px solid black; }
+                th, td { padding: 8px; text-align: center; } /* محاذاة النصوص في وسط الخلايا */
+                .teeth-row, .teeth-bottom-row { margin-bottom: 10px; }
+                .teeth-row span, .teeth-bottom-row span { display: inline-block; width: 10px; text-align: center; font-size: 12px; } /* تصغير حجم النصوص للأسنان */
+                .selected { color: red; } /* لون الأسنان المحددة */
+                .divider { border-top: 1px solid blue; width: 75%; margin: 5px auto; } /* تصغير طول الخط الفاصل وتغيير لونه إلى الأزرق */
+            </style>
+        </head>
+        <body>
+            <div class="header">
+                <h1>${doctorName}</h1>
+            </div>
+            <div id="patient-stats">
+                <div class="patient-count">
+                    <h2>عدد المرضى</h2>
+                    <p>${document.getElementById('totalPatientsCount').textContent}</p>
+                </div>
+                <div class="patient-count">
+                    <h2>عدد الأسنان (زيركون)</h2>
+                    <p>${document.getElementById('fullPriceTeethCount').textContent}</p>
+                </div>
+                <div class="patient-count">
+                    <h2>عدد الأسنان (خزف)</h2>
+                    <p>${document.getElementById('halfPriceTeethCount').textContent}</p>
+                </div>
+            </div>
+            ${printTable.outerHTML}
+        </body>
+        </html>
+    `);
+
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+}
+
+
+
+// حذف جميع الحجوزات
+document.getElementById('delete-all-bookings').addEventListener('click', function() {
+    // عرض نافذة تأكيد للمستخدم
+    var confirmDelete = confirm('هل أنت متأكد أنك تريد حذف جميع الحجوزات؟');
+
+    // إذا وافق المستخدم على الحذف
+    if (confirmDelete) {
+        // طلب إدخال كلمة المرور
+        const password = prompt('لإتمام عملية الحذف، الرجاء إدخال كلمة المرور:');
+        const correctPassword = '12345';  // كلمة المرور الصحيحة
+
+        // إذا كانت كلمة المرور صحيحة
+        if (password === correctPassword) {
+            // إزالة جميع الصفوف من الجدول
+            var tbody = document.querySelector('#booking-table tbody');
+            while (tbody.firstChild) {
+                tbody.removeChild(tbody.firstChild);
+            }
+            // حفظ البيانات بعد حذف جميع الحجوزات
+            saveData();
+            alert('تم حذف جميع المواعيد.');
+        } else {
+            alert('كلمة المرور غير صحيحة!');
+        }
+    }
+    updateToothCount()
+});
+
+
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صفحة الطبيب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+        integrity="sha512-1TIjQeUHAAiM8Coy7r6GO+vzJS4g3DA1jxUeRovdP7R+OpXruxMM10dLiMVQfhWArlfnuGkpfak7NGJ+uqa6Q=="
+        crossorigin="anonymous" />
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f8f8;
+            margin: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        label,
+        select,
+        input,
+        button {
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        button {
+            padding: 5px;
+            background-color: #c13737;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        #search {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            margin-top: 20px;
+        }
+
+        #searchIcon {
+            cursor: pointer;
+            color: #007bff;
+            margin-right: 10px;
+        }
+
+        #searchBox {
+            display: none;
+            margin-top: 5px;
+        }
+
+        #searchBox input {
+            padding: 8px;
+            margin-right: 5px;
+        }
+
+        #searchBox button {
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-left: -15px;
+        }
+
+        #doctors {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .doctorCard {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            cursor: pointer;
+            width: 200px;
+            transition: transform 0.3s ease-in-out;
+        }
+
+        .doctorCard:hover {
+            transform: scale(1.05);
+        }
+
+        .doctorHeader {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        a {
+            text-decoration: none;
+            color: #007bff;
+            cursor: pointer;
+        }
+
+        button.edit,
+        button.delete {
+            padding: 8px;
+            margin-top: 5px;
+            cursor: pointer;
+        }
+
+        button.edit {
+            background-color: #ffc107;
+            color: #333;
+        }
+
+        button.delete {
+            background-color: #dc3545;
+            color: #fff;
+        }
+
+        button.edit:hover,
+        button.delete:hover {
+            filter: brightness(0.9);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="search">
+        <div id="searchIcon" onclick="toggleSearchBox()">
+            <i class="fas fa-search"></i> 🔎
+        </div>
+        <div id="searchBox">
+            <label for="search_query"></label>
+            <div style="display: flex; align-items: center;">
+                <input type="text" id="search_query">
+                <button onclick="searchDoctors()">
+                    <i class="fas fa-search"></i> 🔎
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <h1 id="doctorName">الطبيب</h1>
+
+    <label for="doctor_name">اسم الطبيب:</label>
+    <div style="display: flex; align-items: center;">
+        <input type="text" id="doctor_name" required>
+        <button onclick="addDoctor()">إضافة الطبيب</button>
+    </div>
+
+    <div id="doctors">
+        <!-- هنا سيتم عرض أسماء الأطباء -->
+    </div>
+
+    <script>
+        // تحميل أسماء الأطباء عند تحميل الصفحة
+        document.addEventListener("DOMContentLoaded", function () {
+            loadDoctors();
+        });
+
+        function toggleSearchBox() {
+            var searchBox = document.getElementById('searchBox');
+            searchBox.style.display = (searchBox.style.display === 'none' || searchBox.style.display === '') ? 'block' : 'none';
+        }
+
+        function searchDoctors() {
+            var query = document.getElementById("search_query").value.toLowerCase();
+            var doctorsDiv = document.getElementById('doctors');
+            doctorsDiv.innerHTML = ""; // مسح العناصر الحالية
+
+            var storedDoctors = JSON.parse(localStorage.getItem('doctors')) || [];
+
+            storedDoctors.forEach(function (doctor) {
+                if (doctor.toLowerCase().includes(query)) {
+                    displayDoctor(doctor);
+                }
+            });
+        }
+
+        function addDoctor() {
+            var doctorName = document.getElementById("doctor_name").value;
+            if (doctorName.trim() === "") {
+                alert("يرجى إدخال اسم الطبيب");
+                return;
+            }
+
+            if (doctorExists(doctorName)) {
+                alert("اسم الطبيب موجود بالفعل");
+                return;
+            }
+
+            saveDoctor(doctorName);
+            displayDoctor(doctorName);
+            clearInputFields();
+        }
+
+        function displayDoctor(doctorName) {
+            var doctorsDiv = document.getElementById("doctors");
+
+            var newDoctor = document.createElement("div");
+            newDoctor.className = 'doctorCard';
+
+            var header = document.createElement("div");
+            header.className = "doctorHeader";
+            header.textContent = `الطبيب: ${doctorName}`;
+
+            // إضافة رابط لصفحة الحجز عند النقر
+            var bookingLink = document.createElement("a");
+            bookingLink.href = `test 1.html?doctor=${doctorName}`;
+            bookingLink.textContent = "احجز الآن";
+            bookingLink.className = "bookingLink";
+
+            var editButton = document.createElement("button");
+            editButton.textContent = "تعديل";
+            editButton.className = "edit";
+            editButton.onclick = function () {
+                editDoctor(doctorName);
+            };
+
+            var deleteButton = document.createElement("button");
+            deleteButton.textContent = "حذف";
+            deleteButton.className = "delete";
+            deleteButton.onclick = function () {
+                deleteDoctorByName(doctorName);
+            };
+
+            newDoctor.appendChild(header);
+            newDoctor.appendChild(bookingLink);
+            newDoctor.appendChild(editButton);
+            newDoctor.appendChild(deleteButton);
+
+            doctorsDiv.appendChild(newDoctor);
+        }
+
+        function editDoctor(doctorName) {
+            var newDoctorName = prompt("أدخل اسم الطبيب الجديد:", doctorName);
+            if (newDoctorName !== null) {
+                if (newDoctorName.trim() === "") {
+                    alert("يرجى إدخال اسم الطبيب");
+                    return;
+                }
+
+                if (doctorExists(newDoctorName)) {
+                    alert("اسم الطبيب موجود بالفعل");
+                    return;
+                }
+
+                updateDoctor(doctorName, newDoctorName);
+            }
+        }
+
+        function deleteDoctorByName(doctorName) {
+    // طلب إدخال كلمة المرور من المستخدم
+    const password = prompt('لإتمام عملية الحذف، الرجاء إدخال كلمة المرور:');
+    const correctPassword = '12345';  // كلمة المرور الصحيحة
+
+    // التحقق من كلمة المرور
+    if (password === correctPassword) {
+        // حذف الطبيب من قائمة الأطباء
+        var storedDoctors = JSON.parse(localStorage.getItem('doctors')) || [];
+        var index = storedDoctors.indexOf(doctorName);
+        if (index !== -1) {
+            storedDoctors.splice(index, 1);
+
+            // حفظ الأطباء في Local Storage
+            localStorage.setItem('doctors', JSON.stringify(storedDoctors));
+
+            // إعادة رسم قائمة الأطباء
+            renderDoctorsList();
+            alert("تم حذف الطبيب بنجاح.");
+        } else {
+            alert("الطبيب غير موجود!");
+        }
+    } else {
+        alert('كلمة المرور غير صحيحة!');
+    }
+}
+
+
+function updateDoctor(oldName, newName) {
+    // طلب إدخال كلمة المرور من المستخدم
+    const password = prompt('لإتمام عملية التعديل، الرجاء إدخال كلمة المرور:');
+    const correctPassword = '12345';  // كلمة المرور الصحيحة
+
+    // التحقق من كلمة المرور
+    if (password === correctPassword) {
+        // تحديث اسم الطبيب
+        var storedDoctors = JSON.parse(localStorage.getItem('doctors')) || [];
+        var index = storedDoctors.indexOf(oldName);
+        if (index !== -1) {
+            storedDoctors[index] = newName;
+
+            // حفظ الأطباء في Local Storage
+            localStorage.setItem('doctors', JSON.stringify(storedDoctors));
+
+            // إعادة رسم قائمة الأطباء
+            renderDoctorsList();
+            alert("تم تعديل اسم الطبيب بنجاح.");
+        } else {
+            alert("الطبيب غير موجود!");
+        }
+    } else {
+        alert('كلمة المرور غير صحيحة!');
+    }
+}
+
+
+        function saveDoctor(doctorName) {
+            // تحميل أسماء الأطباء من Local Storage
+            var storedDoctors = JSON.parse(localStorage.getItem('doctors')) || [];
+            storedDoctors.push(doctorName);
+
+            // حفظ أسماء الأطباء في Local Storage
+            localStorage.setItem('doctors', JSON.stringify(storedDoctors));
+        }
+
+        function loadDoctors() {
+            // تحميل أسماء الأطباء من Local Storage
+            var storedDoctors = JSON.parse(localStorage.getItem('doctors')) || [];
+
+            // عرض أسماء الأطباء على واجهة المستخدم
+            var doctorsDiv = document.getElementById('doctors');
+            storedDoctors.forEach(function (doctor) {
+                displayDoctor(doctor);
+            });
+        }
+
+        function renderDoctorsList() {
+            // إعادة رسم قائمة الأطباء
+            var doctorsDiv = document.getElementById('doctors');
+            doctorsDiv.innerHTML = ""; // مسح العناصر الحالية
+
+            loadDoctors(); // إعادة تحميل الأطباء بعد الحذف
+        }
+
+        function clearInputFields() {
+            document.getElementById("doctor_name").value = "";
+        }
+
+        function doctorExists(doctorName) {
+            // التحقق من وجود الطبيب في قائمة الأطباء
+            var storedDoctors = JSON.parse(localStorage.getItem('doctors')) || [];
+            return storedDoctors.includes(doctorName);
+        }
+    </script>
+
+</body>
+
+</html>
