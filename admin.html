@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الإدارة الشاملة - مخبر محمد حمرة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            DEFAULT: '#14b8a6',
+                            light: '#2dd4bf',
+                            dark: '#0d9488',
+                        },
+                        secondary: {
+                            DEFAULT: '#3b82f6',
+                            light: '#60a5fa',
+                            dark: '#2563eb',
+                        },
+                        accent: {
+                            DEFAULT: '#fbbf24',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <!-- Password Protection Overlay -->
+    <div id="auth-overlay" class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full shadow-2xl border border-slate-100 text-center relative overflow-hidden">
+            <!-- Decorative circle -->
+            <div class="absolute -top-12 -left-12 w-32 h-32 bg-teal-500/10 rounded-full"></div>
+
+            <div class="bg-teal-50 text-teal-600 p-5 rounded-2xl inline-block mb-6 border border-teal-100">
+                <i class="fa-solid fa-lock-open text-3xl"></i>
+            </div>
+            <h2 class="text-2xl font-black text-slate-900 mb-2">لوحة الإدارة المحمية</h2>
+            <p class="text-slate-500 text-sm mb-6 leading-relaxed">
+                هذه الصفحة مخصصة لإدارة مخبر محمد حمرة للتحكم بكامل الموقع والأطباء. يرجى إدخال كلمة المرور للمتابعة.
+            </p>
+
+            <form onsubmit="verifyPassword(event)" class="space-y-4 text-right">
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-2 uppercase tracking-wide">كلمة مرور الإدارة *</label>
+                    <input type="password" id="admin_password" required placeholder="أدخل كلمة المرور الافتراضية 12345..."
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 text-center font-extrabold tracking-widest focus:ring-2 focus:ring-teal-100 transition-all">
+                </div>
+                <button type="submit"
+                    class="w-full bg-teal-600 hover:bg-teal-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-teal-600/10 hover:shadow-teal-600/30 transition-all duration-200">
+                    تسجيل الدخول الآمن
+                </button>
+            </form>
+            <div class="mt-6">
+                <a href="index.html" class="text-xs text-slate-400 hover:text-teal-600 font-bold transition-colors">
+                    <i class="fa-solid fa-arrow-right-long ml-1"></i> العودة للموقع الرئيسي
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Admin Dashboard Content (Hidden by default until authed) -->
+    <div id="admin-dashboard-content" class="hidden flex-1 flex flex-col">
+        <!-- Top Sticky Header -->
+        <header class="bg-white shadow-sm border-b border-slate-100 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-20">
+                    <div class="flex items-center gap-3">
+                        <div class="bg-teal-600 text-white p-2.5 rounded-xl">
+                            <i class="fa-solid fa-screwdriver-wrench text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg font-black text-slate-900">لوحة تحكم الإدارة</h1>
+                            <p class="text-xs text-slate-400 font-semibold">تحكم كامل بالأطباء والاشتراكات والموقع</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <a href="index.html"
+                            class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl font-bold text-sm transition-colors flex items-center gap-2">
+                            <i class="fa-solid fa-house text-slate-400"></i>
+                            <span>زيارة الموقع</span>
+                        </a>
+                        <button onclick="logoutAdmin()"
+                            class="bg-rose-50 hover:bg-rose-100 text-rose-600 px-4 py-2.5 rounded-xl font-bold text-sm transition-colors flex items-center gap-2">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                            <span>خروج</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Body Container -->
+        <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-10">
+
+            <!-- Statistical Cards Grid -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Card 1: Total Doctors -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xl shadow-slate-100/40 flex items-center gap-5">
+                    <div class="bg-teal-50 text-teal-600 p-4 rounded-2xl">
+                        <i class="fa-solid fa-user-doctor text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="block text-slate-400 text-xs font-bold mb-1">إجمالي الأطباء</span>
+                        <h3 id="stat_total_doctors" class="text-2xl font-black text-slate-900">0</h3>
+                    </div>
+                </div>
+
+                <!-- Card 2: Subscribed Doctors -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xl shadow-slate-100/40 flex items-center gap-5">
+                    <div class="bg-emerald-50 text-emerald-600 p-4 rounded-2xl">
+                        <i class="fa-solid fa-circle-check text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="block text-slate-400 text-xs font-bold mb-1">الاشتراكات الفعالة</span>
+                        <h3 id="stat_active_subs" class="text-2xl font-black text-slate-900">0</h3>
+                    </div>
+                </div>
+
+                <!-- Card 3: Total Patient Bookings -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xl shadow-slate-100/40 flex items-center gap-5">
+                    <div class="bg-blue-50 text-blue-600 p-4 rounded-2xl">
+                        <i class="fa-solid fa-calendar-check text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="block text-slate-400 text-xs font-bold mb-1">إجمالي الحجوزات</span>
+                        <h3 id="stat_total_bookings" class="text-2xl font-black text-slate-900">0</h3>
+                    </div>
+                </div>
+
+                <!-- Card 4: Unread Subscription Requests -->
+                <div class="bg-white rounded-3xl p-6 border border-slate-100 shadow-xl shadow-slate-100/40 flex items-center gap-5">
+                    <div class="bg-amber-50 text-amber-600 p-4 rounded-2xl">
+                        <i class="fa-solid fa-envelope-open-text text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="block text-slate-400 text-xs font-bold mb-1">طلبات الاشتراك</span>
+                        <h3 id="stat_total_inquiries" class="text-2xl font-black text-slate-900">0</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Main Management Split Section -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+
+                <!-- Right Side: Doctors List & Management (8 cols) -->
+                <div class="lg:col-span-8 space-y-6">
+                    <div class="bg-white rounded-3xl shadow-xl shadow-slate-100/50 border border-slate-100 overflow-hidden">
+                        <div class="p-6 border-b border-slate-100 sm:flex items-center justify-between gap-4">
+                            <div>
+                                <h3 class="text-lg font-black text-slate-900">إدارة الأطباء</h3>
+                                <p class="text-xs text-slate-400 font-semibold mt-0.5">تعديل معلومات الأطباء، وحالة الاشتراك وحالة النشر</p>
+                            </div>
+                            <button onclick="openAddDoctorModal()"
+                                class="mt-4 sm:mt-0 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-xl font-bold text-xs shadow-md flex items-center gap-1.5 transition-colors duration-150">
+                                <i class="fa-solid fa-user-plus"></i>
+                                <span>إضافة طبيب جديد</span>
+                            </button>
+                        </div>
+
+                        <!-- Table -->
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-right border-collapse">
+                                <thead class="bg-slate-50 border-b border-slate-100 text-slate-400 text-xs font-bold">
+                                    <tr>
+                                        <th class="p-4 sm:p-5">الطبيب والتخصص</th>
+                                        <th class="p-4 sm:p-5">رقم الهاتف</th>
+                                        <th class="p-4 sm:p-5 text-center">الاشتراك</th>
+                                        <th class="p-4 sm:p-5 text-center">النشر بالموقع</th>
+                                        <th class="p-4 sm:p-5 text-center">الحجوزات</th>
+                                        <th class="p-4 sm:p-5 text-center">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="doctors-table-body" class="divide-y divide-slate-100 text-sm font-semibold text-slate-700">
+                                    <!-- Dynamic rows loaded here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Left Side: Subscription Inquiries (4 cols) -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-white rounded-3xl shadow-xl shadow-slate-100/50 border border-slate-100 p-6">
+                        <div class="border-b border-slate-100 pb-4 mb-6">
+                            <h3 class="text-lg font-black text-slate-900">طلبات الاشتراك الواردة</h3>
+                            <p class="text-xs text-slate-400 font-semibold mt-0.5">أطباء يطلبون الانضمام للمنصة</p>
+                        </div>
+
+                        <div id="inquiries-container" class="space-y-4 max-h-[500px] overflow-y-auto pr-1">
+                            <!-- Dynamic Inquiry Cards loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- Add/Edit Doctor Modal overlay (Hidden by default) -->
+    <div id="doctor-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl border border-slate-100 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeDoctorModal()" class="absolute top-5 left-5 text-slate-400 hover:text-slate-600 transition-colors text-lg">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h3 id="modal-title" class="text-xl font-black text-slate-900 mb-6">إضافة طبيب جديد</h3>
+
+            <form onsubmit="saveDoctorForm(event)" class="space-y-5 text-right">
+                <input type="hidden" id="modal-doc-index">
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-2">الاسم الكامل للطبيب *</label>
+                    <input type="text" id="modal-doc-name" required placeholder="مثال: د. ماهر الزين"
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 text-sm font-semibold transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-2">التخصص الطبي *</label>
+                    <input type="text" id="modal-doc-specialty" required placeholder="مثال: طب وجراحة الأسنان"
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 text-sm font-semibold transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-2">رقم الهاتف / الاتصال</label>
+                    <input type="text" id="modal-doc-phone" placeholder="مثال: +963 930 000 000"
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 text-sm font-semibold transition-colors">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-2">نبذة تعريفية سريعة</label>
+                    <textarea id="modal-doc-bio" rows="3" placeholder="اكتب نبذة مهنية عن الطبيب وخبراته..."
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 text-sm font-semibold transition-colors resize-none"></textarea>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="flex items-center gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/50">
+                        <input type="checkbox" id="modal-doc-subscribed" class="w-4.5 h-4.5 text-teal-600 border-slate-300 rounded focus:ring-teal-500">
+                        <label for="modal-doc-subscribed" class="text-xs font-bold text-slate-600 select-none">اشتراك نشط وموثق</label>
+                    </div>
+                    <div class="flex items-center gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/50">
+                        <input type="checkbox" id="modal-doc-published" class="w-4.5 h-4.5 text-teal-600 border-slate-300 rounded focus:ring-teal-500">
+                        <label for="modal-doc-published" class="text-xs font-bold text-slate-600 select-none">نشر الطبيب في الموقع</label>
+                    </div>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-teal-600 hover:bg-teal-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-teal-600/15 transition-all">
+                    حفظ بيانات الطبيب
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-center mt-auto text-xs font-bold">
+        <p>لوحة الإدارة الشاملة لمخبر محمد حمرة لتعويضات الأسنان © 2026</p>
+    </footer>
+
+    <script>
+        // -------------------------
+        // Admin Security & Session
+        // -------------------------
+        document.addEventListener("DOMContentLoaded", function () {
+            if (sessionStorage.getItem('admin_authenticated') === 'true') {
+                document.getElementById('auth-overlay').classList.add('hidden');
+                document.getElementById('admin-dashboard-content').classList.remove('hidden');
+                renderDashboard();
+            }
+        });
+
+        function verifyPassword(event) {
+            event.preventDefault();
+            var passwordInput = document.getElementById('admin_password');
+            var value = passwordInput.value;
+
+            if (value === '12345') {
+                sessionStorage.setItem('admin_authenticated', 'true');
+                document.getElementById('auth-overlay').classList.add('hidden');
+                document.getElementById('admin-dashboard-content').classList.remove('hidden');
+                renderDashboard();
+                passwordInput.value = '';
+            } else {
+                alert('كلمة المرور غير صحيحة! يرجى إدخال 12345');
+            }
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem('admin_authenticated');
+            document.getElementById('auth-overlay').classList.remove('hidden');
+            document.getElementById('admin-dashboard-content').classList.add('hidden');
+        }
+
+        // -------------------------
+        // Core Data Rendering
+        // -------------------------
+        function getDoctors() {
+            return JSON.parse(localStorage.getItem('doctors')) || [];
+        }
+
+        function saveDoctors(list) {
+            localStorage.setItem('doctors', JSON.stringify(list));
+        }
+
+        function getInquiries() {
+            return JSON.parse(localStorage.getItem('contact_inquiries')) || [];
+        }
+
+        function saveInquiries(list) {
+            localStorage.setItem('contact_inquiries', JSON.stringify(list));
+        }
+
+        function renderDashboard() {
+            var doctors = getDoctors();
+            var inquiries = getInquiries();
+
+            // Calculate Metrics
+            var totalDocs = doctors.length;
+            var activeSubs = doctors.filter(doc => doc.subscribed).length;
+
+            var totalBookings = 0;
+            doctors.forEach(function (doc) {
+                var bookings = JSON.parse(localStorage.getItem(`bookings_${doc.name}`)) || [];
+                totalBookings += bookings.length;
+            });
+
+            var totalInquiries = inquiries.length;
+
+            // Set Metrics in HTML
+            document.getElementById('stat_total_doctors').textContent = totalDocs;
+            document.getElementById('stat_active_subs').textContent = activeSubs;
+            document.getElementById('stat_total_bookings').textContent = totalBookings;
+            document.getElementById('stat_total_inquiries').textContent = totalInquiries;
+
+            // Render Doctors Table
+            var dBody = document.getElementById('doctors-table-body');
+            dBody.innerHTML = '';
+
+            if (doctors.length === 0) {
+                dBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="p-8 text-center text-slate-400 font-bold">
+                            لا يوجد أطباء مسجلين حالياً.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                doctors.forEach(function (doc, index) {
+                    var bookingCount = (JSON.parse(localStorage.getItem(`bookings_${doc.name}`)) || []).length;
+
+                    // Avatar Image or placeholder
+                    var avatar = '';
+                    if (doc.image && doc.image.trim() !== '') {
+                        avatar = `<img src="${doc.image}" class="w-10 h-10 rounded-xl object-cover" alt="">`;
+                    } else {
+                        avatar = `
+                            <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center text-md font-bold border border-teal-100">
+                                <i class="fa-solid fa-user-doctor"></i>
+                            </div>
+                        `;
+                    }
+
+                    // Toggles
+                    var subToggle = doc.subscribed ?
+                        `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-100">نشط</span>` :
+                        `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-100">معلق</span>`;
+
+                    var pubToggle = doc.published ?
+                        `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">منشور</span>` :
+                        `<span class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-500 border border-slate-200">مسودة</span>`;
+
+                    var row = document.createElement('tr');
+                    row.className = "hover:bg-slate-50 transition-colors";
+                    row.innerHTML = `
+                        <td class="p-4 sm:p-5">
+                            <div class="flex items-center gap-3">
+                                ${avatar}
+                                <div>
+                                    <h4 class="font-extrabold text-slate-900 text-sm">${doc.name}</h4>
+                                    <p class="text-xs text-slate-400">${doc.specialty}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-4 sm:p-5 text-slate-500 text-xs">${doc.phone || 'غير متوفر'}</td>
+                        <td class="p-4 sm:p-5 text-center">
+                            <button onclick="toggleSubscription(${index})" class="focus:outline-none hover:scale-105 transition-transform">
+                                ${subToggle}
+                            </button>
+                        </td>
+                        <td class="p-4 sm:p-5 text-center">
+                            <button onclick="togglePublishing(${index})" class="focus:outline-none hover:scale-105 transition-transform">
+                                ${pubToggle}
+                            </button>
+                        </td>
+                        <td class="p-4 sm:p-5 text-center font-black text-slate-900">${bookingCount}</td>
+                        <td class="p-4 sm:p-5 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <button onclick="openEditDoctorModal(${index})"
+                                    class="p-2 bg-slate-100 hover:bg-teal-50 text-slate-600 hover:text-teal-600 rounded-lg transition-colors text-xs" title="تعديل">
+                                    <i class="fa-solid fa-user-pen"></i>
+                                </button>
+                                <button onclick="deleteDoctor(${index})"
+                                    class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition-colors text-xs" title="حذف">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    dBody.appendChild(row);
+                });
+            }
+
+            // Render Subscription Inquiries
+            var inqContainer = document.getElementById('inquiries-container');
+            inqContainer.innerHTML = '';
+
+            if (inquiries.length === 0) {
+                inqContainer.innerHTML = `
+                    <div class="text-center py-12 text-slate-400">
+                        <i class="fa-solid fa-folder-open text-3xl mb-3"></i>
+                        <p class="text-sm font-bold">لا يوجد طلبات اشتراك حالية</p>
+                    </div>
+                `;
+            } else {
+                inquiries.forEach(function (inq, index) {
+                    var card = document.createElement('div');
+                    card.className = "p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-3 shadow-sm hover:shadow transition-shadow";
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <h4 class="font-extrabold text-slate-900 text-sm">${inq.name}</h4>
+                                <span class="inline-block mt-0.5 bg-teal-50 text-teal-700 px-2 py-0.5 rounded text-[10px] font-bold border border-teal-100/50">${inq.specialty}</span>
+                            </div>
+                            <span class="text-[10px] text-slate-400 font-bold">${inq.date || ''}</span>
+                        </div>
+
+                        <p class="text-xs text-slate-600 font-medium leading-relaxed bg-white p-3 rounded-xl border border-slate-200/40">${inq.message || 'لا توجد رسالة مرفقة.'}</p>
+
+                        <div class="flex items-center justify-between text-xs pt-1">
+                            <div class="text-slate-400 font-bold">
+                                <i class="fa-solid fa-phone text-[10px] ml-0.5"></i> <span class="text-slate-600">${inq.phone}</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <button onclick="acceptAndSubscribeInquiry(${index})"
+                                    class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg font-bold text-[10px] shadow-sm transition-colors" title="قبول الطلب وتسجيل الطبيب">
+                                    قبول وتفعيل
+                                </button>
+                                <button onclick="deleteInquiry(${index})"
+                                    class="bg-rose-50 hover:bg-rose-100 text-rose-600 p-1.5 rounded-lg transition-colors" title="حذف الطلب">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    inqContainer.appendChild(card);
+                });
+            }
+        }
+
+        // -------------------------
+        // Subscription & Publishing Toggles
+        // -------------------------
+        function toggleSubscription(index) {
+            var list = getDoctors();
+            list[index].subscribed = !list[index].subscribed;
+            saveDoctors(list);
+            renderDashboard();
+        }
+
+        function togglePublishing(index) {
+            var list = getDoctors();
+            list[index].published = !list[index].published;
+            saveDoctors(list);
+            renderDashboard();
+        }
+
+        // -------------------------
+        // Inquiries Management
+        // -------------------------
+        function deleteInquiry(index) {
+            if (!confirm('هل تريد حذف طلب الاشتراك هذا؟')) return;
+            var list = getInquiries();
+            list.splice(index, 1);
+            saveInquiries(list);
+            renderDashboard();
+        }
+
+        function acceptAndSubscribeInquiry(index) {
+            var inquiries = getInquiries();
+            var inq = inquiries[index];
+
+            if (confirm(`هل تريد قبول طلب الاشتراك للطبيب: ${inq.name} وتفعيله فوراً بالموقع؟`)) {
+                var doctors = getDoctors();
+
+                // Add to doctors list
+                doctors.push({
+                    name: inq.name,
+                    specialty: inq.specialty,
+                    bio: 'طبيب أسنان ذو خبرة وكفاءة عالية يحرص على تقديم أفضل رعاية طبية لمرضاه.',
+                    phone: inq.phone,
+                    image: '',
+                    published: true,
+                    subscribed: true
+                });
+
+                saveDoctors(doctors);
+
+                // Remove inquiry
+                inquiries.splice(index, 1);
+                saveInquiries(inquiries);
+
+                renderDashboard();
+                alert('تمت إضافة الطبيب بنجاح وتفعيل اشتراكه ومزامنته في الموقع!');
+            }
+        }
+
+        // -------------------------
+        // Add/Edit Doctor Modal Handlers
+        // -------------------------
+        function openAddDoctorModal() {
+            document.getElementById('modal-title').textContent = 'إضافة طبيب جديد';
+            document.getElementById('modal-doc-index').value = '';
+            document.getElementById('modal-doc-name').value = '';
+            document.getElementById('modal-doc-name').disabled = false;
+            document.getElementById('modal-doc-specialty').value = '';
+            document.getElementById('modal-doc-phone').value = '';
+            document.getElementById('modal-doc-bio').value = '';
+            document.getElementById('modal-doc-subscribed').checked = true;
+            document.getElementById('modal-doc-published').checked = true;
+
+            document.getElementById('doctor-modal').classList.remove('hidden');
+        }
+
+        function openEditDoctorModal(index) {
+            var list = getDoctors();
+            var doc = list[index];
+
+            document.getElementById('modal-title').textContent = 'تعديل معلومات الطبيب';
+            document.getElementById('modal-doc-index').value = index;
+            document.getElementById('modal-doc-name').value = doc.name;
+            // Allow changing name in admin, but notify user
+            document.getElementById('modal-doc-name').disabled = false;
+            document.getElementById('modal-doc-specialty').value = doc.specialty || '';
+            document.getElementById('modal-doc-phone').value = doc.phone || '';
+            document.getElementById('modal-doc-bio').value = doc.bio || '';
+            document.getElementById('modal-doc-subscribed').checked = doc.subscribed !== false;
+            document.getElementById('modal-doc-published').checked = doc.published !== false;
+
+            document.getElementById('doctor-modal').classList.remove('hidden');
+        }
+
+        function closeDoctorModal() {
+            document.getElementById('doctor-modal').classList.add('hidden');
+        }
+
+        function saveDoctorForm(event) {
+            event.preventDefault();
+
+            var indexVal = document.getElementById('modal-doc-index').value;
+            var name = document.getElementById('modal-doc-name').value.trim();
+            var specialty = document.getElementById('modal-doc-specialty').value.trim();
+            var phone = document.getElementById('modal-doc-phone').value.trim();
+            var bio = document.getElementById('modal-doc-bio').value.trim();
+            var subscribed = document.getElementById('modal-doc-subscribed').checked;
+            var published = document.getElementById('modal-doc-published').checked;
+
+            if (name === "" || specialty === "") {
+                alert("يرجى إدخال اسم الطبيب وتخصصه الطبي.");
+                return;
+            }
+
+            var list = getDoctors();
+
+            if (indexVal === '') {
+                // Add Mode
+                // Check duplication
+                var duplicate = list.some(doc => doc.name.toLowerCase() === name.toLowerCase());
+                if (duplicate) {
+                    alert('اسم الطبيب موجود بالفعل!');
+                    return;
+                }
+
+                list.push({
+                    name: name,
+                    specialty: specialty,
+                    phone: phone,
+                    bio: bio || 'طبيب أسنان ذو خبرة عالية ومتميز في مجاله.',
+                    image: '',
+                    subscribed: subscribed,
+                    published: published
+                });
+            } else {
+                // Edit Mode
+                var index = parseInt(indexVal);
+                var oldName = list[index].name;
+
+                // Name change check
+                if (oldName.toLowerCase() !== name.toLowerCase()) {
+                    var duplicate = list.some((doc, idx) => idx !== index && doc.name.toLowerCase() === name.toLowerCase());
+                    if (duplicate) {
+                        alert('اسم الطبيب الجديد موجود بالفعل لدى طبيب آخر!');
+                        return;
+                    }
+
+                    // Migrate Bookings Key in localStorage
+                    var bookingsOld = `bookings_${oldName}`;
+                    var bookingsNew = `bookings_${name}`;
+                    var data = localStorage.getItem(bookingsOld);
+                    if (data) {
+                        localStorage.setItem(bookingsNew, data);
+                        localStorage.removeItem(bookingsOld);
+                    }
+                }
+
+                list[index].name = name;
+                list[index].specialty = specialty;
+                list[index].phone = phone;
+                list[index].bio = bio;
+                list[index].subscribed = subscribed;
+                list[index].published = published;
+            }
+
+            saveDoctors(list);
+            closeDoctorModal();
+            renderDashboard();
+            alert('تم حفظ البيانات بنجاح في النظام.');
+        }
+
+        function deleteDoctor(index) {
+            var list = getDoctors();
+            var docName = list[index].name;
+
+            if (confirm(`هل أنت متأكد تماماً من رغبتك بحذف الطبيب "${docName}" وحذف جميع بياناته وحجوزاته نهائياً؟`)) {
+                list.splice(index, 1);
+                saveDoctors(list);
+
+                // Remove associated bookings
+                localStorage.removeItem(`bookings_${docName}`);
+
+                renderDashboard();
+                alert('تم حذف الطبيب وحجوزاته نهائياً من الذاكرة.');
+            }
+        }
+    </script>
+</body>
+
+</html>

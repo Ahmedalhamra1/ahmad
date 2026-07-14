@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الطبيب - مخبر محمد حمرة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            DEFAULT: '#14b8a6',
+                            light: '#2dd4bf',
+                            dark: '#0d9488',
+                        },
+                        secondary: {
+                            DEFAULT: '#3b82f6',
+                            light: '#60a5fa',
+                            dark: '#2563eb',
+                        },
+                        accent: {
+                            DEFAULT: '#fbbf24',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <!-- Header Navigation -->
+    <header class="bg-white shadow-sm border-b border-slate-100 sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center gap-3">
+                    <div class="bg-teal-600 text-white p-2.5 rounded-xl">
+                        <i class="fa-solid fa-user-doctor text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-black text-slate-900">بوابة الأطباء الذكية</h1>
+                        <p class="text-xs text-slate-400 font-semibold">حدّث معلوماتك، صورتك الشخصية، وتابع حجوزات عيادتك</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <a href="index.html"
+                        class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl font-bold text-sm transition-colors flex items-center gap-2">
+                        <i class="fa-solid fa-house text-slate-400"></i>
+                        <span>الرئيسية</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-10">
+
+        <!-- Selection Screen (If no doctor is selected yet) -->
+        <div id="selection-screen" class="bg-white rounded-3xl p-8 max-w-xl mx-auto shadow-xl shadow-slate-100 border border-slate-100 text-center">
+            <div class="bg-teal-50 text-teal-600 p-5 rounded-3xl inline-block mb-6">
+                <i class="fa-solid fa-user-gear text-4xl"></i>
+            </div>
+            <h3 class="text-2xl font-black text-slate-900 mb-2">تسجيل الدخول إلى لوحة الطبيب</h3>
+            <p class="text-slate-400 text-sm mb-8 font-medium">الرجاء اختيار اسم الطبيب الخاص بك لإدارة الملف الشخصي ومتابعة الحجوزات.</p>
+
+            <div class="space-y-4 text-right">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-2">اختر الطبيب *</label>
+                    <select id="select-doctor-dropdown" onchange="onDoctorSelect()"
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 text-sm font-bold transition-colors">
+                        <option value="">-- اختر من قائمة الأطباء --</option>
+                    </select>
+                </div>
+
+                <div id="password-field-container" class="hidden">
+                    <label class="block text-xs font-bold text-slate-500 mb-2">كلمة المرور الآمنة للطبيب (12345) *</label>
+                    <input type="password" id="doctor-auth-password" placeholder="أدخل كلمة مرور الطبيب الافتراضية للتحقق..."
+                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 text-center font-bold tracking-widest transition-colors">
+                </div>
+
+                <button onclick="loginAsDoctor()"
+                    class="w-full bg-teal-600 hover:bg-teal-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-teal-600/15 transition-all mt-4">
+                    الدخول إلى لوحة التحكم
+                </button>
+            </div>
+        </div>
+
+        <!-- Doctor Panel Workspace (Hidden until logged in) -->
+        <div id="doctor-panel-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-10">
+
+            <!-- Right Panel: Edit Personal Profile (5 cols) -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="bg-white rounded-3xl shadow-xl shadow-slate-100/50 border border-slate-100 p-6 sm:p-8">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
+                        <h3 class="text-lg font-black text-slate-900">تعديل الملف الشخصي</h3>
+                        <span id="sub-badge" class="px-2.5 py-1 text-[10px] font-bold rounded-full">الاشتراك</span>
+                    </div>
+
+                    <form onsubmit="updateDoctorProfile(event)" class="space-y-5 text-right">
+                        <!-- Name -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-2">الاسم المهني الكامل *</label>
+                            <input type="text" id="doc-form-name" required
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 text-sm font-semibold transition-colors">
+                            <p class="text-[10px] text-slate-400 mt-1 font-semibold leading-relaxed">
+                                * عند تعديل الاسم، سيتم ترحيل كافة حجوزات المرضى السابقة تلقائياً للاسم الجديد دون فقدانها.
+                            </p>
+                        </div>
+
+                        <!-- Specialty -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-2">التخصص الطبي الدقيق *</label>
+                            <input type="text" id="doc-form-specialty" required
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 text-sm font-semibold transition-colors">
+                        </div>
+
+                        <!-- Phone -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-2">رقم هاتف العيادة</label>
+                            <input type="text" id="doc-form-phone"
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 text-sm font-semibold transition-colors">
+                        </div>
+
+                        <!-- Bio -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-2">نبذة تعريفية مهنية (Bio)</label>
+                            <textarea id="doc-form-bio" rows="4"
+                                class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-teal-500 text-sm font-semibold transition-colors resize-none"></textarea>
+                        </div>
+
+                        <!-- Profile Image -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-2">الصورة الشخصية للطبيب</label>
+                            <div class="flex items-center gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200/50">
+                                <div id="doc-form-preview" class="w-16 h-16 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center text-2xl font-bold shadow-inner overflow-hidden border">
+                                    <i class="fa-solid fa-user-doctor"></i>
+                                </div>
+                                <div class="flex-1 text-right">
+                                    <input type="file" id="doc-form-image-file" accept="image/*" onchange="previewAndConvertImage(this)"
+                                        class="hidden">
+                                    <button type="button" onclick="document.getElementById('doc-form-image-file').click()"
+                                        class="bg-white border border-slate-200 hover:border-teal-500 text-slate-600 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors">
+                                        تحميل صورة جديدة
+                                    </button>
+                                    <p class="text-[9px] text-slate-400 mt-1 font-semibold">JPG, PNG (تتحول تلقائياً إلى Base64 آمن)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick presets image selection -->
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-400 mb-2 uppercase">أو اختر رمزاً احترافياً جاهزاً</label>
+                            <div class="grid grid-cols-4 gap-3">
+                                <button type="button" onclick="selectPresetAvatar('avatar1')" class="avatar-preset p-1 border border-slate-200 hover:border-teal-500 rounded-xl overflow-hidden transition-all bg-white flex justify-center">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/387/387561.png" class="w-8 h-8 object-contain">
+                                </button>
+                                <button type="button" onclick="selectPresetAvatar('avatar2')" class="avatar-preset p-1 border border-slate-200 hover:border-teal-500 rounded-xl overflow-hidden transition-all bg-white flex justify-center">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/3304/3304567.png" class="w-8 h-8 object-contain">
+                                </button>
+                                <button type="button" onclick="selectPresetAvatar('avatar3')" class="avatar-preset p-1 border border-slate-200 hover:border-teal-500 rounded-xl overflow-hidden transition-all bg-white flex justify-center">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/6073/6073873.png" class="w-8 h-8 object-contain">
+                                </button>
+                                <button type="button" onclick="selectPresetAvatar('avatar4')" class="avatar-preset p-1 border border-slate-200 hover:border-teal-500 rounded-xl overflow-hidden transition-all bg-white flex justify-center">
+                                    <img src="https://cdn-icons-png.flaticon.com/512/921/921026.png" class="w-8 h-8 object-contain">
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Published Toggle -->
+                        <div class="flex items-center gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/50">
+                            <input type="checkbox" id="doc-form-published" class="w-4.5 h-4.5 text-teal-600 border-slate-300 rounded focus:ring-teal-500">
+                            <label for="doc-form-published" class="text-xs font-bold text-slate-600 select-none">نشر الطبيب حالياً في الموقع الرئيسي للمرضى</label>
+                        </div>
+
+                        <!-- Save Profile Button -->
+                        <button type="submit"
+                            class="w-full bg-teal-600 hover:bg-teal-700 text-white py-3.5 rounded-xl font-bold text-sm shadow-lg shadow-teal-600/10 hover:shadow-teal-600/30 transition-all duration-200">
+                            حفظ وتحديث معلوماتي
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Left Panel: View and Manage Doctor Bookings (7 cols) -->
+            <div class="lg:col-span-7 space-y-6 flex flex-col h-full">
+                <div class="bg-white rounded-3xl shadow-xl shadow-slate-100/50 border border-slate-100 p-6 sm:p-8 flex-1 flex flex-col">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-100 pb-4 mb-6 gap-4">
+                        <div>
+                            <h3 class="text-lg font-black text-slate-900">سجل حجوزات مرضاك</h3>
+                            <p class="text-xs text-slate-400 font-semibold mt-0.5">الحجوزات المسجلة من قبل المرضى والمنسقة مع مخبر محمد حمرة</p>
+                        </div>
+                        <a id="link-direct-booking" href="#" target="_blank"
+                            class="bg-teal-50 text-teal-700 hover:bg-teal-100 px-4 py-2 rounded-xl font-bold text-xs transition-colors flex items-center gap-2">
+                            <span>إدارة وحجز مواعيد جديدة</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        </a>
+                    </div>
+
+                    <div id="bookings-placeholder" class="text-center py-12 text-slate-400 flex-1 flex flex-col items-center justify-center">
+                        <i class="fa-regular fa-calendar-times text-4xl mb-4"></i>
+                        <p class="text-sm font-bold">لا توجد مواعيد محجوزة لدى عيادتك حالياً.</p>
+                        <p class="text-xs text-slate-400 mt-1 font-semibold">شارك رابط الحجز الخاص بك ليتسنى لمرضاك الحجز المباشر.</p>
+                    </div>
+
+                    <!-- Bookings Table (Show if exists) -->
+                    <div id="bookings-table-container" class="hidden overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead class="bg-slate-50 border-b border-slate-100 text-slate-400 text-xs font-bold">
+                                <tr>
+                                    <th class="p-4">اسم المريض</th>
+                                    <th class="p-4">تاريخ الحجز</th>
+                                    <th class="p-4 text-center">اللون</th>
+                                    <th class="p-4 text-center">نوع التركيب</th>
+                                    <th class="p-4 text-center">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookings-table-body" class="divide-y divide-slate-100 text-xs font-bold text-slate-700">
+                                <!-- Dynamic rows loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 text-center mt-auto text-xs font-bold">
+        <p>بوابة الأطباء الذكية - منصة مخبر محمد حمرة لتعويضات الأسنان © 2026</p>
+    </footer>
+
+    <script>
+        var currentDoctorName = '';
+        var base64ImageString = '';
+
+        // Preset Avatars mapping
+        var presets = {
+            avatar1: 'https://cdn-icons-png.flaticon.com/512/387/387561.png',
+            avatar2: 'https://cdn-icons-png.flaticon.com/512/3304/3304567.png',
+            avatar3: 'https://cdn-icons-png.flaticon.com/512/6073/6073873.png',
+            avatar4: 'https://cdn-icons-png.flaticon.com/512/921/921026.png'
+        };
+
+        // Populate Dropdown with Doctors on Page Load
+        document.addEventListener("DOMContentLoaded", function () {
+            populateDoctorsDropdown();
+        });
+
+        function getDoctors() {
+            return JSON.parse(localStorage.getItem('doctors')) || [];
+        }
+
+        function saveDoctors(list) {
+            localStorage.setItem('doctors', JSON.stringify(list));
+        }
+
+        function populateDoctorsDropdown() {
+            var doctors = getDoctors();
+            var dropdown = document.getElementById('select-doctor-dropdown');
+            dropdown.innerHTML = '<option value="">-- اختر من قائمة الأطباء --</option>';
+
+            doctors.forEach(function (doc) {
+                var opt = document.createElement('option');
+                opt.value = doc.name;
+                opt.textContent = doc.name;
+                dropdown.appendChild(opt);
+            });
+        }
+
+        function onDoctorSelect() {
+            var dropdown = document.getElementById('select-doctor-dropdown');
+            var passwordField = document.getElementById('password-field-container');
+            if (dropdown.value !== '') {
+                passwordField.classList.remove('hidden');
+            } else {
+                passwordField.classList.add('hidden');
+            }
+        }
+
+        function loginAsDoctor() {
+            var dropdown = document.getElementById('select-doctor-dropdown');
+            var passwordInput = document.getElementById('doctor-auth-password');
+            var name = dropdown.value;
+            var pwd = passwordInput.value;
+
+            if (name === '') {
+                alert('الرجاء اختيار اسم الطبيب أولاً.');
+                return;
+            }
+
+            if (pwd !== '12345') {
+                alert('كلمة المرور غير صحيحة! يرجى إدخال 12345 للمتابعة.');
+                return;
+            }
+
+            // Success auth
+            currentDoctorName = name;
+            document.getElementById('selection-screen').classList.add('hidden');
+            document.getElementById('doctor-panel-workspace').classList.remove('hidden');
+
+            loadDoctorWorkspace();
+        }
+
+        // -------------------------
+        // Workspace Operations
+        // -------------------------
+        function loadDoctorWorkspace() {
+            var doctors = getDoctors();
+            var doc = doctors.find(d => d.name === currentDoctorName);
+
+            if (!doc) {
+                alert('خطأ: لم يتم العثور على الطبيب في النظام.');
+                return;
+            }
+
+            // Populate Form fields
+            document.getElementById('doc-form-name').value = doc.name;
+            document.getElementById('doc-form-specialty').value = doc.specialty || '';
+            document.getElementById('doc-form-phone').value = doc.phone || '';
+            document.getElementById('doc-form-bio').value = doc.bio || '';
+            document.getElementById('doc-form-published').checked = doc.published !== false;
+
+            // Subscribed Status badge
+            var subBadge = document.getElementById('sub-badge');
+            if (doc.subscribed) {
+                subBadge.className = "px-2.5 py-1 text-[10px] font-bold rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100";
+                subBadge.textContent = "حساب مشترك وموثق";
+            } else {
+                subBadge.className = "px-2.5 py-1 text-[10px] font-bold rounded-full bg-rose-50 text-rose-700 border border-rose-100";
+                subBadge.textContent = "الاشتراك منتهي/معلق";
+            }
+
+            // Image Preview
+            base64ImageString = doc.image || '';
+            updateImagePreviewElement();
+
+            // Setup direct booking page URL
+            var directUrl = `test 1.html?doctor=${encodeURIComponent(doc.name)}`;
+            document.getElementById('link-direct-booking').href = directUrl;
+
+            // Load bookings
+            renderDoctorBookings();
+        }
+
+        function updateImagePreviewElement() {
+            var preview = document.getElementById('doc-form-preview');
+            if (base64ImageString && base64ImageString.trim() !== '') {
+                preview.innerHTML = `<img src="${base64ImageString}" class="w-full h-full object-cover">`;
+            } else {
+                preview.innerHTML = `<i class="fa-solid fa-user-doctor"></i>`;
+            }
+        }
+
+        // -------------------------
+        // Profile Editing Handlers
+        // -------------------------
+        function previewAndConvertImage(input) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    base64ImageString = e.target.result;
+                    updateImagePreviewElement();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function selectPresetAvatar(presetKey) {
+            base64ImageString = presets[presetKey];
+            updateImagePreviewElement();
+            alert('تم اختيار الرمز التوضيحي بنجاح.');
+        }
+
+        function updateDoctorProfile(event) {
+            event.preventDefault();
+
+            var newName = document.getElementById('doc-form-name').value.trim();
+            var specialty = document.getElementById('doc-form-specialty').value.trim();
+            var phone = document.getElementById('doc-form-phone').value.trim();
+            var bio = document.getElementById('doc-form-bio').value.trim();
+            var published = document.getElementById('doc-form-published').checked;
+
+            if (newName === "" || specialty === "") {
+                alert("يرجى ملء الحقول الإلزامية مميزة بـ (*)");
+                return;
+            }
+
+            var doctors = getDoctors();
+            var docIndex = doctors.findIndex(d => d.name === currentDoctorName);
+
+            if (docIndex === -1) {
+                alert('خطأ: الطبيب غير متوفر.');
+                return;
+            }
+
+            // Verify unique name if name changed
+            if (newName.toLowerCase() !== currentDoctorName.toLowerCase()) {
+                var duplicate = doctors.some((d, idx) => idx !== docIndex && d.name.toLowerCase() === newName.toLowerCase());
+                if (duplicate) {
+                    alert('هذا الاسم مستخدم بالفعل لدى طبيب آخر. يرجى اختيار اسم فريد.');
+                    return;
+                }
+
+                // Confirm database-like migration of key
+                if (confirm(`هل أنت متأكد من رغبتك بتغيير اسمك المهني من "${currentDoctorName}" إلى "${newName}"؟\nسيتم نقل كافة حجوزات المرضى ومواعيدهم بالكامل بشكل آمن.`)) {
+                    var oldBookingsKey = `bookings_${currentDoctorName}`;
+                    var newBookingsKey = `bookings_${newName}`;
+                    var data = localStorage.getItem(oldBookingsKey);
+                    if (data) {
+                        localStorage.setItem(newBookingsKey, data);
+                        localStorage.removeItem(oldBookingsKey);
+                    }
+                } else {
+                    return;
+                }
+            }
+
+            // Update Doctor info
+            doctors[docIndex].name = newName;
+            doctors[docIndex].specialty = specialty;
+            doctors[docIndex].phone = phone;
+            doctors[docIndex].bio = bio;
+            doctors[docIndex].image = base64ImageString;
+            doctors[docIndex].published = published;
+
+            saveDoctors(doctors);
+            currentDoctorName = newName; // update state
+
+            loadDoctorWorkspace();
+            alert('تم حفظ وتحديث ملفك الشخصي بنجاح بمزامنة فورية بالموقع.');
+        }
+
+        // -------------------------
+        // Bookings Render & Operations
+        // -------------------------
+        function renderDoctorBookings() {
+            var bookings = JSON.parse(localStorage.getItem(`bookings_${currentDoctorName}`)) || [];
+
+            var placeholder = document.getElementById('bookings-placeholder');
+            var tableContainer = document.getElementById('bookings-table-container');
+            var tBody = document.getElementById('bookings-table-body');
+            tBody.innerHTML = '';
+
+            if (bookings.length === 0) {
+                placeholder.classList.remove('hidden');
+                tableContainer.classList.add('hidden');
+            } else {
+                placeholder.classList.add('hidden');
+                tableContainer.classList.remove('hidden');
+
+                bookings.forEach(function (b, index) {
+                    var row = document.createElement('tr');
+                    row.className = "hover:bg-slate-50 transition-colors";
+
+                    var priceText = b.priceOption === 'full' || b.priceOption === 'زيركون' ? 'زيركون' : 'خزف';
+
+                    row.innerHTML = `
+                        <td class="p-4 font-extrabold text-slate-900">${b.patientName}</td>
+                        <td class="p-4 text-slate-500 font-semibold">${b.bookingDate}</td>
+                        <td class="p-4 text-center font-bold text-teal-600">${b.color || 'غير محدد'}</td>
+                        <td class="p-4 text-center">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${priceText === 'زيركون' ? 'bg-indigo-50 text-indigo-700 border border-indigo-100' : 'bg-slate-100 text-slate-600 border border-slate-200'}">
+                                ${priceText}
+                            </span>
+                        </td>
+                        <td class="p-4 text-center">
+                            <button onclick="deleteBooking(${index})"
+                                class="p-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg transition-colors text-xs" title="حذف الحجز">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    `;
+                    tBody.appendChild(row);
+                });
+            }
+        }
+
+        function deleteBooking(index) {
+            if (!confirm('هل تريد حذف هذا الحجز من سجلات عيادتك؟')) return;
+
+            var bookings = JSON.parse(localStorage.getItem(`bookings_${currentDoctorName}`)) || [];
+            bookings.splice(index, 1);
+            localStorage.setItem(`bookings_${currentDoctorName}`, JSON.stringify(bookings));
+
+            renderDoctorBookings();
+            alert('تم حذف الحجز بنجاح.');
+        }
+    </script>
+</body>
+
+</html>
